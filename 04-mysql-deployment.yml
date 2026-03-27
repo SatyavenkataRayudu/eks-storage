@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ebs-mysql-deployment
+  labels:
+    app: my-sql-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-sql-pod
+  template:
+    metadata:
+      labels:
+        app: my-sql-pod
+    spec:
+      containers:
+      - name: my-sql-container
+        image: mysql:5.6
+        env:
+          - name: MYSQL_ROOT_PASSWORD
+            value: dbpassword11
+        ports:
+          - containerPort: 3306
+            name: mysql
+        volumeMounts:
+          - name: ebs-pvc-name
+            mountPath: /var/lib/mysql
+          - name: usermanagement-dbcreation-script
+            mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: ebs-pvc-name
+          persistentVolumeClaim:
+            claimName: ebs-pvc
+        - name: usermanagement-dbcreation-script
+          configMap:
+            name: ebs-configmap
+          
+        
